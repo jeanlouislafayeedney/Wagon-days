@@ -38,4 +38,8 @@ yarn-error.*
 
 # generated native folders
 /ios
-/android
+# /android  (kept in the repo so the custom Android build settings are backed up)
+
+# Signing keys and machine-specific files (never publish)
+*.keystore
+android/local.properties
