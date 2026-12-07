@@ -20,7 +20,13 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "Wagon Days",
+      "shortName": "Wagon Days",
+      "themeColor": "#E8A33B",
+      "backgroundColor": "#E8A33B",
+      "display": "standalone",
+      "output": "single"
     },
     "plugins": [
       "expo-font",
@@ -37,9 +43,14 @@
         {
           "microphonePermission": "Wagon Days uses the microphone so you can say what you drank.",
           "speechRecognitionPermission": "Wagon Days turns what you say into drinks.",
-          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
         }
       ]
-    ]
+    ],
+    "experiments": {
+      "baseUrl": "/Wagon-days"
+    }
   }
 }

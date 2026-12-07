@@ -1,7 +1,7 @@
 import React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Animated, AppState, BackHandler, Easing, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions,
+  Animated, AppState, BackHandler, Easing, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions,
 } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -385,7 +385,7 @@ function DayScreen({ state, update, toast, dayKey, tKey, onDay, onBack, status, 
         </View>
       </Modal>
 
-      <VoiceButton small={tight} onHeard={(heard) => {
+      {Platform.OS !== 'web' && <VoiceButton small={tight} onHeard={(heard) => {
         const { back, rest } = speechDay(heard, tKey);
         const items = parseSpeech(rest);
         if (!items.length) { toast(`Didn't catch a drink in “${heard}”. Try “two pints”.`); return; }
@@ -396,7 +396,7 @@ function DayScreen({ state, update, toast, dayKey, tKey, onDay, onBack, status, 
           items.forEach((it) => change(it.id, it.n, k));
           toast('Added ' + items.map((it) => describe(it.id, it.n)).join(', ') + when);
         }, k);
-      }} toast={toast} />
+      }} toast={toast} />}
     </View>
   );
 }
