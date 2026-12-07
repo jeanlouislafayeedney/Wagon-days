@@ -2,7 +2,7 @@
   "expo": {
     "name": "Wagon Days",
     "slug": "wagon-days",
-    "version": "0.4.6",
+    "version": "0.4.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.wagondays.app",
-      "versionCode": 10,
+      "versionCode": 11,
       "adaptiveIcon": {
         "backgroundColor": "#E8A33B",
         "foregroundImage": "./assets/adaptive-icon.png"

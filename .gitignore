@@ -43,3 +43,4 @@ yarn-error.*
 # Signing keys and machine-specific files (never publish)
 *.keystore
 android/local.properties
+*.apk

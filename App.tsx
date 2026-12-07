@@ -32,6 +32,7 @@ const C = {
   green: '#1E9450', greenSoft: '#D6EEDF', amber: '#E8A33B', amberSoft: '#F7E4C3', drank: '#C97F12', red: '#D2392F',
   future: '#E1E8EB', bar: '#8FA6B2',
 };
+const SVG_FONT = Platform.OS === 'web' ? 'Inter_400Regular, Inter, system-ui, -apple-system, sans-serif' : undefined;
 const F = { display: 'BricolageGrotesque_800ExtraBold', body: 'Inter_400Regular', semi: 'Inter_600SemiBold', bold: 'Inter_700Bold' };
 
 type Tab = 'home' | 'calendar' | 'analysis' | 'profile';
@@ -213,13 +214,39 @@ function toggleFav(s: State, id: string, toast: (m: string) => void, keepOne: bo
 
 function Welcome({ state, update, toast }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const [step, setStep] = useState<1 | 2>(1);
   const n = state.favs.length;
+  if (step === 2) {
+    return (
+      <View style={{ flex: 1 }}>
+        <View style={styles.welcomeTop}>
+          <Logo size={64} />
+          <Text style={styles.welcomeBrand}>WAGON DAYS</Text>
+          <Text style={styles.welcomeTitle}>What's your target units per week?</Text>
+          <Text style={styles.welcomeSub}>You can change it any time in Profile</Text>
+        </View>
+        <ScrollView contentContainerStyle={styles.scrollPad}>
+          <TargetCard state={state} update={update} />
+        </ScrollView>
+        <View style={[styles.welcomeBtns, { marginBottom: 16 + insets.bottom }]}>
+          <Pressable onPress={() => setStep(1)} style={styles.backBtn} accessibilityRole="button">
+            <Text style={styles.backText}>‹ Back</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => update((s) => ({ ...s, onboarded: true, start: todayKey() }))}
+            style={[styles.next, { flex: 1, marginHorizontal: 0 }]} accessibilityRole="button">
+            <Text style={styles.nextText}>Start ›</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={{ flex: 1 }}>
       <View style={styles.welcomeTop}>
         <Logo size={64} />
         <Text style={styles.welcomeBrand}>WAGON DAYS</Text>
-        <Text style={styles.welcomeTitle}>Select your favourite type of tipple</Text>
+        <Text style={styles.welcomeTitle}>What's your favourite tipple?</Text>
         <Text style={styles.welcomeSub}>
           Choose up to 9 · <Text style={{ color: n ? C.green : C.muted }}>{n} chosen</Text>
         </Text>
@@ -229,7 +256,7 @@ function Welcome({ state, update, toast }: ScreenProps) {
       </ScrollView>
       <Pressable
         disabled={!n}
-        onPress={() => update((s) => ({ ...s, onboarded: true, start: todayKey() }))}
+        onPress={() => setStep(2)}
         style={[styles.next, !n && styles.nextOff, { marginBottom: 16 + insets.bottom }]}
         accessibilityRole="button" accessibilityState={{ disabled: !n }}>
         <Text style={[styles.nextText, !n && { color: '#7F949E' }]}>Next ›</Text>
@@ -874,7 +901,7 @@ function PeriodChart({ state, period, unit, bars }: { state: State; period: Peri
         {y(tv) > T && <Rect x={L} y={T} width={W - L} height={y(tv) - T} fill={C.red} opacity={0.12} />}
         <Rect x={L} y={y(tv)} width={W - L} height={y(0) - y(tv)} fill={C.green} opacity={0.06} />
         <Line x1={L} x2={W} y1={y(0)} y2={y(0)} stroke={C.line} strokeWidth={1} />
-        <SvgText x={L - 5} y={y(0) + 4} fontSize={10} fill={C.muted} textAnchor="end">0</SvgText>
+        <SvgText fontFamily={SVG_FONT} x={L - 5} y={y(0) + 4} fontSize={10} fill={C.muted} textAnchor="end">0</SvgText>
         {bars.map((b, i) => {
           const x0 = L + i * bw;
           if (b.tracked && b.v === 0) return <Rect key={i} x={x0} y={y(0) - 1.25} width={bw + 0.3} height={2.5} fill={C.green} />;
@@ -883,25 +910,25 @@ function PeriodChart({ state, period, unit, bars }: { state: State; period: Peri
           return (
             <React.Fragment key={i}>
               <Rect x={x} y={y(b.v)} width={w} height={y(0) - y(b.v)} rx={Math.min(3, bw * 0.2)} fill={C.bar} />
-              {showVals && <SvgText x={x + w / 2} y={y(b.v) - 4} fontSize={10} fontWeight="700" fill={C.ink} textAnchor="middle">{fmt(b.v)}</SvgText>}
+              {showVals && <SvgText fontFamily={SVG_FONT} x={x + w / 2} y={y(b.v) - 4} fontSize={10} fontWeight="700" fill={C.ink} textAnchor="middle">{fmt(b.v)}</SvgText>}
             </React.Fragment>
           );
         })}
         {bars.map((b, i) => !!b.label && (
-          <SvgText key={'l' + i} x={L + i * bw + bw / 2} y={H - 6} fontSize={10} fill={C.muted} textAnchor="middle">{b.label}</SvgText>
+          <SvgText fontFamily={SVG_FONT} key={'l' + i} x={L + i * bw + bw / 2} y={H - 6} fontSize={10} fill={C.muted} textAnchor="middle">{b.label}</SvgText>
         ))}
         {daily && (
           <>
             <Line x1={colX - gap / 2} x2={colX - gap / 2} y1={T} y2={y(0)} stroke="#B9C7CE" strokeDasharray="3 3" />
             {segs}
             {total === 0 && <Rect x={colX} y={y(0) - 1.25} width={colW} height={2.5} fill={C.green} />}
-            <SvgText x={colX + colW / 2} y={y(total) - 5} fontSize={13} fontWeight="800" fill={total > tv ? C.red : C.ink} textAnchor="middle">{fmt(total)}</SvgText>
-            <SvgText x={colX + colW / 2} y={H - 6} fontSize={10} fontWeight="700" fill={C.ink} textAnchor="middle">{colName}</SvgText>
+            <SvgText fontFamily={SVG_FONT} x={colX + colW / 2} y={y(total) - 5} fontSize={13} fontWeight="800" fill={total > tv ? C.red : C.ink} textAnchor="middle">{fmt(total)}</SvgText>
+            <SvgText fontFamily={SVG_FONT} x={colX + colW / 2} y={H - 6} fontSize={10} fontWeight="700" fill={C.ink} textAnchor="middle">{colName}</SvgText>
           </>
         )}
         <Line x1={L} x2={W} y1={y(tv)} y2={y(tv)} stroke={C.red} strokeWidth={2} />
-        <SvgText x={L - 5} y={y(tv) + 4} fontSize={10} fontWeight="700" fill={C.red} textAnchor="end">{fmt(tv)}</SvgText>
-        <SvgText x={L + 4} y={y(tv) - 5} fontSize={10.5} fontWeight="700" fill={C.red} textAnchor="start">{tvLabel}</SvgText>
+        <SvgText fontFamily={SVG_FONT} x={L - 5} y={y(tv) + 4} fontSize={10} fontWeight="700" fill={C.red} textAnchor="end">{fmt(tv)}</SvgText>
+        <SvgText fontFamily={SVG_FONT} x={L + 4} y={y(tv) - 5} fontSize={10.5} fontWeight="700" fill={C.red} textAnchor="start">{tvLabel}</SvgText>
       </Svg>
       {daily && (
         <Text style={styles.chartNote}>
@@ -912,11 +939,47 @@ function PeriodChart({ state, period, unit, bars }: { state: State; period: Peri
   );
 }
 
+/* Weekly target stepper, shared by Profile and the welcome screen */
+
+function TargetCard({ state, update }: Pick<ScreenProps, 'state' | 'update'>) {
+  const setTarget = (d: number) => update((s) => ({ ...s, target: Math.max(0, Math.min(100, s.target + d)) }));
+  return (
+    <View style={styles.targetCard}>
+      <Text style={styles.targetLbl}>YOUR WEEKLY TARGET</Text>
+      <View style={styles.stepper}>
+        <Pressable style={styles.stepBtn} onPress={() => setTarget(-1)} accessibilityLabel="Lower target"><Text style={styles.stepText}>−</Text></Pressable>
+        <View style={{ alignItems: 'center', minWidth: 90 }}>
+          <Text style={styles.targetNum}>{state.target}</Text>
+          <Text style={styles.targetUnit}>units a week</Text>
+        </View>
+        <Pressable style={[styles.stepBtn, styles.stepBtnOn]} onPress={() => setTarget(1)} accessibilityLabel="Raise target"><Text style={[styles.stepText, { color: '#fff' }]}>+</Text></Pressable>
+      </View>
+      {(() => {
+        // what the target is in the person's first two favourite drinks
+        const eq = state.favs.filter((id) => DRINK[id]).slice(0, 2).map((id) => ({ id, n: Math.round(state.target / DRINK[id].units) })).filter((x) => x.n > 0);
+        if (!eq.length) return null;
+        return (
+          <View style={styles.eqRow}>
+            {eq.map((x, i) => (
+              <React.Fragment key={x.id}>
+                {i > 0 && <Text style={styles.eqOr}>or</Text>}
+                <View style={styles.eqChip}>
+                  <DrinkIcon id={x.id} size={20} />
+                  <Text style={styles.eqText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>≈ {describe(x.id, x.n)}</Text>
+                </View>
+              </React.Fragment>
+            ))}
+          </View>
+        );
+      })()}
+    </View>
+  );
+}
+
 /* ---------------- Profile ---------------- */
 
 function ProfileScreen({ state, update, toast, tKey, status }: ScreenProps & { tKey: string; status: Status | null }) {
   const { width } = useWindowDimensions();
-  const setTarget = (d: number) => update((s) => ({ ...s, target: Math.max(0, Math.min(100, s.target + d)) }));
   const [open, setOpen] = useState<BadgeId | null>(null);
   const earned = Object.values(state.badges || {}).reduce((a, n) => a + (n || 0), 0);
   const cell = (width - 32 - 28 - 2 * 10) / 3;
@@ -956,35 +1019,7 @@ function ProfileScreen({ state, update, toast, tKey, status }: ScreenProps & { t
           <Text style={styles.moreText}>{more ? 'See less ⌃' : 'See more ⌄'}</Text>
         </Pressable>
       </View>
-      <View style={styles.targetCard}>
-        <Text style={styles.targetLbl}>YOUR WEEKLY TARGET</Text>
-        <View style={styles.stepper}>
-          <Pressable style={styles.stepBtn} onPress={() => setTarget(-1)} accessibilityLabel="Lower target"><Text style={styles.stepText}>−</Text></Pressable>
-          <View style={{ alignItems: 'center', minWidth: 90 }}>
-            <Text style={styles.targetNum}>{state.target}</Text>
-            <Text style={styles.targetUnit}>units a week</Text>
-          </View>
-          <Pressable style={[styles.stepBtn, styles.stepBtnOn]} onPress={() => setTarget(1)} accessibilityLabel="Raise target"><Text style={[styles.stepText, { color: '#fff' }]}>+</Text></Pressable>
-        </View>
-        {(() => {
-          // what the target is in the person's first two favourite drinks
-          const eq = state.favs.filter((id) => DRINK[id]).slice(0, 2).map((id) => ({ id, n: Math.round(state.target / DRINK[id].units) })).filter((x) => x.n > 0);
-          if (!eq.length) return null;
-          return (
-            <View style={styles.eqRow}>
-              {eq.map((x, i) => (
-                <React.Fragment key={x.id}>
-                  {i > 0 && <Text style={styles.eqOr}>or</Text>}
-                  <View style={styles.eqChip}>
-                    <DrinkIcon id={x.id} size={20} />
-                    <Text style={styles.eqText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>≈ {describe(x.id, x.n)}</Text>
-                  </View>
-                </React.Fragment>
-              ))}
-            </View>
-          );
-        })()}
-      </View>
+      <TargetCard state={state} update={update} />
       <View style={styles.favHead}>
         <Text style={styles.sectionLbl}>FAVOURITES</Text>
         <Text style={[styles.sectionLbl, { color: C.green }]}>{state.favs.length} OF 9 CHOSEN</Text>
@@ -1189,6 +1224,9 @@ const styles = StyleSheet.create({
   welcomeSub: { fontFamily: F.semi, fontSize: 15, color: C.muted },
   next: { marginHorizontal: 16, height: 58, borderRadius: 18, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' },
   nextOff: { backgroundColor: C.line },
+  welcomeBtns: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16 },
+  backBtn: { height: 58, paddingHorizontal: 18, borderRadius: 18, borderWidth: 2, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
+  backText: { fontFamily: F.display, fontSize: 18, color: C.muted },
   nextText: { fontFamily: F.display, fontSize: 20, color: '#fff' },
   pickGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pick: { width: '31.5%', backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 14, paddingVertical: 9, paddingHorizontal: 4, alignItems: 'center', gap: 3 },
